@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>កិច្ចការសិស្សថ្នាក់ទី៥</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Khmer OS Battambang', sans-serif; }
+        .selected { border-color: #3b82f6 !important; background-color: #eff6ff !important; }
+        .correct { border-color: #22c55e !important; background-color: #f0fdf4 !important; }
+        .wrong { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-2 md:p-8">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <header class="bg-white p-4 rounded-2xl shadow-sm mb-6 flex flex-col gap-4">
+            <div class="flex items-center gap-4">
+                <label class="cursor-pointer shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-gray-200 border-2 border-dashed border-gray-400 flex items-center justify-center overflow-hidden">
+                        <img id="logo-preview" class="w-full h-full object-cover hidden">
+                        <span id="logo-label" class="text-[10px] text-gray-500 text-center px-1">Logo</span>
+                    </div>
+                    <input type="file" class="hidden" accept="image/*" onchange="previewImage(this)">
+                </label>
+                <h1 class="text-lg font-bold text-gray-800 leading-tight">កិច្ចការសិស្ស គណិតវិទ្យាថ្នាក់ទី៥</h1>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="student-name" placeholder="ឈ្មោះសិស្ស" class="p-2 border rounded-lg text-sm w-full">
+                <input type="text" id="student-class" placeholder="ថ្នាក់" class="p-2 border rounded-lg text-sm w-full">
+            </div>
+        </header>
+
+        <!-- Section 1 -->
+        <section class="bg-white p-4 rounded-2xl shadow-sm mb-6">
+            <h2 class="text-lg font-bold mb-4 text-blue-700">ផ្នែកទី១៖ បូកលេខ ៥ខ្ទង់</h2>
+            <div id="addition-container" class="space-y-3"></div>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="bg-white p-4 rounded-2xl shadow-sm mb-6">
+            <h2 class="text-lg font-bold mb-4 text-blue-700">ផ្នែកទី២៖ ផ្គូផ្គងលំហាត់</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div id="problems-col" class="flex flex-col gap-2"></div>
+                <div id="answers-col" class="flex flex-col gap-2"></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <div class="text-center pb-8">
+            <button onclick="submitResults()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg active:bg-blue-700 transition">ផ្ញើលទ្ធផលទៅលោកគ្រូ</button>
+            <div id="submission-msg" class="mt-4 font-bold text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        const additionProblems = [{a:12345, b:67890}, {a:54321, b:12345}, {a:33445, b:55667}, {a:88776, b:99001}, {a:22119, b:44332}];
+        const matchingData = [
+            { id: 1, prob: "15000+5000", ans: "20000" },
+            { id: 2, prob: "30000+2500", ans: "32500" },
+            { id: 3, prob: "40000+10000", ans: "50000" },
+            { id: 4, prob: "12000+8000", ans: "20000" },
+            { id: 5, prob: "60000+4000", ans: "64000" }
+        ];
+
+        const addContainer = document.getElementById('addition-container');
+        additionProblems.forEach((p, idx) => {
+            const sum = p.a + p.b;
+            const div = document.createElement('div');
+            div.className = "flex items-center gap-2 bg-gray-50 p-3 rounded-lg";
+            div.innerHTML = `<span class="text-sm font-mono flex-1">${p.a}+${p.b}=</span><input type="number" id="add-${idx}" class="w-24 p-2 border rounded-md text-sm outline-none focus:ring-2 ring-blue-400">`;
+            addContainer.appendChild(div);
+            div.querySelector('input').onchange = (e) => {
+                if (parseInt(e.target.value) === sum) e.target.className += " correct";
+                else e.target.className += " wrong";
+            };
+        });
+
+        const probCol = document.getElementById('problems-col');
+        const ansCol = document.getElementById('answers-col');
+        let selected = null;
+
+        matchingData.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = "p-2 border rounded-lg text-xs font-bold bg-white active:bg-blue-50";
+            btn.innerText = item.prob;
+            btn.onclick = () => {
+                document.querySelectorAll('#problems-col button').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selected = item;
+            };
+            probCol.appendChild(btn);
+        });
+
+        [...matchingData].sort(() => Math.random() - 0.5).forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = "p-2 border rounded-lg text-xs font-bold bg-white active:bg-blue-50";
+            btn.innerText = item.ans;
+            btn.onclick = () => {
+                if(!selected) return;
+                if(selected.ans === item.ans) {
+                    btn.className += " correct";
+                    document.querySelector('.selected').className += " correct";
+                } else {
+                    btn.className += " wrong";
+                    setTimeout(() => btn.classList.remove('wrong'), 500);
+                }
+            };
+            ansCol.appendChild(btn);
+        });
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const p = document.getElementById('logo-preview');
+                    p.src = e.target.result;
+                    p.classList.remove('hidden');
+                    document.getElementById('logo-label').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function submitResults() {
+            const msg = document.getElementById('submission-msg');
+            msg.innerText = "កំពុងផ្ញើ...";
+            // URL ខាងក្រោមនេះ គឺសម្រាប់តេស្តសាកល្បង សូមដាក់ URL ពិតប្រាកដរបស់អ្នក
+            try {
+                const response = await fetch("https://script.google.com/macros/s/YOUR_ACTUAL_SCRIPT_ID/exec", {
+                    method: "POST",
+                    body: JSON.stringify({ name: document.getElementById('student-name').value })
+                });
+                msg.innerText = "ផ្ញើជោគជ័យ!";
+            } catch(e) {
+                msg.innerText = "សូមកំណត់ URL ផ្ញើទិន្នន័យ!";
+            }
+        }
+    </script>
+</body>
+</html>
